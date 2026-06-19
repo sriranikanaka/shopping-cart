@@ -1,0 +1,563 @@
+================================================================================
+          LUXE MARKET — E-COMMERCE PLATFORM WORKFLOW DOCUMENTATION
+                        (Presentation Reference Guide)
+================================================================================
+
+PROJECT NAME   : Luxe Market
+TYPE           : Full-Stack Multi-Vendor E-Commerce Web Application
+TECH STACK     : React + TypeScript (Frontend) | Node.js + Express (Backend)
+                 MySQL (Database) | Tailwind CSS (Styling) | Vite (Build Tool)
+SPECIAL AI     : Azure OpenAI (LuxeBot Chatbot) | Azure DALL-E (Image Generation)
+DATASETS USED  : Kaggle — Shoes, Clothing, Electronics, Home & Living
+
+================================================================================
+                            TABLE OF CONTENTS
+================================================================================
+
+  1. System Architecture Overview
+  2. User Roles
+  3. Customer Workflow (End-to-End)
+  4. Retailer Workflow
+  5. Admin Workflow
+  6. AI Features Workflow
+  7. Database Design Summary
+  8. API Endpoints Summary
+  9. Key Features List
+  10. Presentation Flow (Slide-by-Slide Guide)
+
+================================================================================
+  1. SYSTEM ARCHITECTURE OVERVIEW
+================================================================================
+
+  [ Browser / Client ]
+       |
+       |  HTTP Requests (React Query + Fetch API)
+       v
+  [ Vite Dev Server — Port 5173 ]
+       |
+       |  Proxy /api/* requests
+       v
+  [ Express Backend — Port 3000 ]
+       |
+       |-- /api/auth       → Login, Register, Profile
+       |-- /api/products   → Product listing, search, filters
+       |-- /api/cart       → Cart CRUD, Wishlist
+       |-- /api/orders     → Place order, track, cancel
+       |-- /api/retailer   → Retailer dashboard APIs
+       |-- /api/admin      → Admin panel APIs
+       |-- /api/ai         → Azure OpenAI chat + DALL-E image
+       |
+       v
+  [ MySQL Database — Port 3306 ]
+       |
+       Tables: users, retailers, categories, products, cart_items,
+               wishlist, orders, order_items, addresses, reviews,
+               questions, recently_viewed
+
+================================================================================
+  2. USER ROLES
+================================================================================
+
+  ROLE 1 — CUSTOMER
+  -----------------
+  → Browse products by category
+  → Search, filter, sort products
+  → Add to cart / wishlist
+  → Checkout and place orders
+  → Track order status
+  → Write reviews and ask questions
+  → Manage profile and addresses
+
+  ROLE 2 — RETAILER (Seller)
+  --------------------------
+  → Register as a seller
+  → Wait for Admin approval
+  → Add / Edit / Delete products
+  → View orders for their products
+  → Update order status
+  → View revenue analytics and charts
+
+  ROLE 3 — ADMIN
+  --------------
+  → Approve or reject retailer accounts
+  → Manage all users
+  → Manage all orders (update status)
+  → Add product categories
+  → View platform-wide statistics
+
+================================================================================
+  3. CUSTOMER WORKFLOW (END-TO-END)
+================================================================================
+
+  STEP 1 — LANDING ON HOME PAGE
+  ───────────────────────────────
+  • User visits http://localhost:5173
+  • Sees a full-screen hero banner with auto-sliding carousel (3 slides)
+  • Slides: "New Season Arrivals", "Flash Sale", "Premium Electronics"
+  • Category quick links: Shoes, Bags, Clothing, Home & Living, Electronics, Fashion
+  • Sections: Shoes Collection, Clothing, Electronics, Home & Living, Today's Deals,
+    Featured Products, Top Rated, Newsletter
+
+  STEP 2 — BROWSING PRODUCTS
+  ───────────────────────────
+  • User clicks on a category (e.g., "Shoes") from Header nav or Home page
+  • URL changes to: /products?category=shoes
+  • Category banner with image appears at top
+  • 8 sub-type image chips shown (Nike, Adidas, Puma, etc.)
+  • Left sidebar: Category filter, Price range filter
+  • Sort options: Newest, Price Low-High, Price High-Low, Top Rated
+  • Products displayed in a responsive grid (2 cols mobile, 4 cols desktop)
+  • Pagination: 24 products per page with numbered pagination
+
+  STEP 3 — PRODUCT DETAIL
+  ─────────────────────────
+  • User clicks on any product card
+  • URL: /products/:id
+  • Full product page shows:
+    - Image gallery with thumbnails and navigation arrows
+    - Product name, brand, star rating, review count
+    - Price + strikethrough compare price + discount % badge
+    - Size selector (if available)
+    - Color selector (if available)
+    - Quantity selector
+    - "Add to Cart" and "Buy Now" buttons
+    - Seller information card
+    - Product description
+    - Reviews tab: list of reviews + write a review form
+    - Q&A tab: ask a question, view answered questions
+    - Related products grid
+
+  STEP 4 — CART
+  ──────────────
+  • User clicks "Add to Cart" button (cart icon in product card or detail page)
+  • Cart icon in header shows badge with item count
+  • User navigates to /cart
+  • Cart page shows:
+    - Product image, name, size/color variant
+    - Quantity +/- controls
+    - Remove item button
+    - Per-item total price
+    - Order summary: Subtotal, Shipping (free above ₹999), Total
+    - "Proceed to Checkout" button
+    - "Continue Shopping" link
+
+  STEP 5 — CHECKOUT
+  ──────────────────
+  • URL: /checkout
+  • Step indicator: Cart → Checkout → Confirmed
+  • Delivery Address section:
+    - Saved addresses auto-loaded and first/default auto-selected
+    - Option to add a new address (label, street, city, state, PIN)
+  • Payment Method section:
+    - Cash on Delivery (COD)
+    - UPI Payment (GPay, PhonePe, Paytm)
+    - Credit / Debit Card
+  • Shipping info banner (free shipping status)
+  • Order Summary (right panel):
+    - Product images + names + quantities
+    - Subtotal, Shipping, Grand Total
+  • "Place Order" button (shows spinner while processing)
+
+  STEP 6 — ORDER CONFIRMATION
+  ────────────────────────────
+  • URL: /order-confirm/:id
+  • Success screen with green checkmark animation
+  • Order number and date displayed
+  • Tracking number shown (format: LM + timestamp)
+  • Visual order tracking timeline:
+    Placed ✅ → Confirmed ⏳ → Shipped ⏳ → Delivered ⏳
+  • Order items with images and prices
+  • Delivery address shown
+  • Buttons: "View My Orders" and "Continue Shopping"
+
+  STEP 7 — MY ORDERS (Account Page)
+  ───────────────────────────────────
+  • URL: /account/orders
+  • Premium order cards with:
+    - Order ID, date, payment method, estimated delivery
+    - Visual 4-step tracking timeline (animated progress bar)
+    - Color-coded status badges:
+      🟡 Pending | 🔵 Confirmed | 🟣 Shipped | 🟢 Delivered | 🔴 Cancelled
+    - Stacked product thumbnails
+    - Search by order ID or product name
+    - Filter by status
+  • Expandable order details:
+    - Full item list with images, variants, per-item price
+    - Payment status (Paid / Pending)
+    - Estimated delivery date
+  • Action buttons per order:
+    - "View Details" — expand/collapse accordion
+    - "Reorder" — adds all items to cart in one click
+    - "Invoice" — opens a formatted print page
+    - "Cancel Order" — only for Pending orders
+    - "Rate & Review" — only for Delivered orders
+
+  STEP 8 — ACCOUNT MANAGEMENT
+  ─────────────────────────────
+  • Profile: Edit name and phone number
+  • Wishlist: View saved products (heart icon on product cards)
+  • Addresses: View all saved delivery addresses
+  • Recently Viewed: Auto-tracked products browsed
+
+================================================================================
+  4. RETAILER WORKFLOW
+================================================================================
+
+  STEP 1 — REGISTRATION
+  • URL: /retailer/register
+  • Fill: Name, Email, Password, Business Name, GST Number
+
+  STEP 2 — PENDING APPROVAL
+  • After registration, account status = "pending"
+  • Dashboard shows: "Your account is pending admin approval"
+
+  STEP 3 — ADMIN APPROVES
+  • Admin logs in → goes to Retailers tab → clicks "Approve"
+  • Retailer status changes to "approved"
+
+  STEP 4 — RETAILER DASHBOARD (/retailer/dashboard)
+  • Overview Tab:
+    - Total Products, Total Revenue, Pending Orders, Store Status cards
+    - Monthly Revenue area chart (last 6 months)
+  • Products Tab:
+    - Table of all products with image, price, stock, status
+    - Add Product form: name, price, compare price, stock, brand, category, image URL
+    - Edit / Delete products
+  • Orders Tab:
+    - All orders containing their products
+    - Update order status (pending → confirmed → shipped → delivered)
+
+================================================================================
+  5. ADMIN WORKFLOW
+================================================================================
+
+  URL: /admin (login: admin@luxemarket.com / admin123)
+
+  OVERVIEW TAB
+  • Stats cards: Total Users, Orders, Products, Revenue, Pending Retailers
+  • Bar chart: Users vs Products vs Orders
+  • Alert banner when retailers are awaiting approval
+
+  RETAILERS TAB
+  • Table: Business Name, Owner, Email, GST, Status, Join Date
+  • Approve / Reject buttons per retailer
+
+  USERS TAB
+  • Table of all registered users with role badges
+
+  ORDERS TAB
+  • All platform orders with status dropdown to update
+
+  CATEGORIES TAB
+  • View all product categories
+  • Add new category: name, slug, emoji icon, description
+
+================================================================================
+  6. AI FEATURES WORKFLOW
+================================================================================
+
+  LUXEBOT CHATBOT (Bottom-right floating button)
+  ─────────────────────────────────────────────
+  • Powered by: Azure OpenAI (GPT model)
+  • Trigger: Click the purple chat bubble icon
+  • Chat window opens with greeting: "Hi! I'm LuxeBot"
+  • User types any question:
+    - "Show me shoes under ₹2000"
+    - "What's your return policy?"
+    - "Help me find a gift"
+  • LuxeBot responds with helpful shopping advice
+  • Maintains conversation history (last 6 messages)
+  • API: POST /api/ai/chat
+  • System prompt: "You are LuxeBot, a helpful shopping assistant for Luxe Market"
+
+  DALL-E IMAGE GENERATION
+  ─────────────────────────
+  • Powered by: Azure DALL-E 3
+  • Used in Retailer Dashboard (product image generation)
+  • API: POST /api/ai/generate-image
+  • Generates 1024x1024 product images from text prompts
+
+================================================================================
+  7. DATABASE DESIGN SUMMARY
+================================================================================
+
+  TABLE            PURPOSE
+  ─────────────────────────────────────────────────────────
+  users            Stores all users (customer, retailer, admin)
+  addresses        Delivery addresses linked to users
+  retailers        Retailer business info and approval status
+  categories       Product categories (Shoes, Bags, etc.)
+  products         All product listings with images, variants, stock
+  cart_items       Items in user's shopping cart
+  wishlist         User's saved/liked products
+  orders           Placed orders with status and payment info
+  order_items      Individual products within each order
+  reviews          Product ratings and reviews by users
+  questions        Product Q&A (question + answer)
+  recently_viewed  Auto-tracked product view history per user
+
+================================================================================
+  8. API ENDPOINTS SUMMARY
+================================================================================
+
+  AUTH
+    POST   /api/auth/register     → Register new user
+    POST   /api/auth/login        → Login
+    POST   /api/auth/logout       → Logout
+    GET    /api/auth/me           → Get current user + addresses
+    PUT    /api/auth/profile      → Update name/phone
+    POST   /api/auth/address      → Add delivery address
+
+  PRODUCTS
+    GET    /api/products          → List with filters (category, search, price, sort, page)
+    GET    /api/products/featured → Featured products
+    GET    /api/products/top-rated→ Top rated products
+    GET    /api/products/deals    → Products with compare price (deals)
+    GET    /api/products/categories → All categories
+    GET    /api/products/:id      → Single product with reviews, Q&A, related
+    POST   /api/products/:id/reviews   → Submit a review
+    POST   /api/products/:id/questions → Ask a question
+
+  CART
+    GET    /api/cart              → Get cart items
+    POST   /api/cart              → Add item to cart
+    PUT    /api/cart/:id          → Update quantity
+    DELETE /api/cart/:id          → Remove item
+    GET    /api/cart/wishlist      → Get wishlist
+    POST   /api/cart/wishlist      → Toggle wishlist item
+
+  ORDERS
+    GET    /api/orders            → All orders for logged-in user
+    POST   /api/orders            → Place new order from cart
+    GET    /api/orders/:id        → Single order details
+    PATCH  /api/orders/:id/cancel → Cancel a pending order
+
+  RETAILER (requires retailer login)
+    GET    /api/retailer/stats    → Dashboard stats + monthly revenue
+    GET    /api/retailer/products → Retailer's products
+    POST   /api/retailer/products → Add new product
+    PUT    /api/retailer/products/:id → Edit product
+    DELETE /api/retailer/products/:id → Soft delete product
+    GET    /api/retailer/orders   → Orders for retailer's products
+    PUT    /api/retailer/orders/:id/status → Update order status
+
+  ADMIN (requires admin login)
+    GET    /api/admin/stats       → Platform-wide statistics
+    GET    /api/admin/retailers   → All retailers
+    PUT    /api/admin/retailers/:id/status → Approve/reject retailer
+    GET    /api/admin/users       → All users
+    GET    /api/admin/orders      → All orders
+    PUT    /api/admin/orders/:id/status → Update any order status
+    GET    /api/admin/categories  → All categories
+    POST   /api/admin/categories  → Add new category
+
+  AI
+    POST   /api/ai/chat           → LuxeBot chat (Azure OpenAI)
+    POST   /api/ai/generate-image → Generate product image (Azure DALL-E)
+
+================================================================================
+  9. KEY FEATURES LIST
+================================================================================
+
+  CUSTOMER FEATURES
+  ✅ Responsive design (mobile + desktop)
+  ✅ Dark mode / Light mode toggle
+  ✅ Auto-sliding hero banner with 3 slides
+  ✅ Category mega dropdown in header with 8 images per category
+  ✅ Category banners with sub-type image strips on products page
+  ✅ Advanced product filtering (category, price range, sort)
+  ✅ Pagination (24 products per page)
+  ✅ Product image gallery with thumbnail navigation
+  ✅ Size and color variant selection
+  ✅ Add to cart with quantity management
+  ✅ Wishlist toggle (heart icon)
+  ✅ Recently viewed products auto-tracking
+  ✅ Checkout with address management and payment selection
+  ✅ Auto-select default address at checkout
+  ✅ Free shipping above ₹999
+  ✅ Order confirmation with tracking timeline
+  ✅ Premium My Orders with expand/collapse, reorder, invoice, cancel
+  ✅ Product reviews with star rating
+  ✅ Product Q&A section
+  ✅ LuxeBot AI assistant (Azure OpenAI)
+  ✅ Search by product name and brand
+
+  RETAILER FEATURES
+  ✅ Retailer registration and approval flow
+  ✅ Product management (CRUD)
+  ✅ Revenue analytics with area chart
+  ✅ Order management per retailer
+  ✅ Monthly revenue breakdown
+
+  ADMIN FEATURES
+  ✅ Platform statistics dashboard with bar chart
+  ✅ Retailer approval management
+  ✅ User management
+  ✅ Order management across all retailers
+  ✅ Category management
+
+  TECHNICAL FEATURES
+  ✅ Session-based authentication (express-session + MySQL store)
+  ✅ Password hashing (bcryptjs)
+  ✅ Prepared SQL statements (SQL injection protection)
+  ✅ React Query for server state management and caching
+  ✅ Auto-retry on API failures (up to 3 retries with backoff)
+  ✅ MySQL connection keepalive (prevents ECONNRESET)
+  ✅ Unhandled error protection (server never crashes)
+  ✅ 1,259 seeded products across 6 categories
+  ✅ 5 approved retailer accounts pre-seeded
+
+================================================================================
+  10. PRESENTATION FLOW (SLIDE-BY-SLIDE GUIDE)
+================================================================================
+
+  SLIDE 1 — PROJECT INTRODUCTION
+  ───────────────────────────────
+  Title   : Luxe Market — Premium Multi-Vendor E-Commerce Platform
+  Tagline : "Shop everything. Sell anything. Powered by AI."
+  Points  :
+  • Full-stack web application built with React + Node.js + MySQL
+  • Supports 3 roles: Customer, Retailer, Admin
+  • AI-powered shopping assistant (Azure OpenAI)
+  • 1,259+ products across 6 categories
+
+  SLIDE 2 — TECH STACK
+  ─────────────────────
+  Frontend  : React 18, TypeScript, Tailwind CSS, Vite
+  Backend   : Node.js, Express.js, TypeScript
+  Database  : MySQL with Drizzle ORM
+  Auth      : Session-based (express-session)
+  AI        : Azure OpenAI (GPT), Azure DALL-E 3
+  Charts    : Recharts (bar chart, area chart)
+  Icons     : Lucide React
+  State     : TanStack React Query
+
+  SLIDE 3 — SYSTEM ARCHITECTURE
+  ───────────────────────────────
+  Show the 3-tier architecture diagram:
+  Browser → Vite (5173) → Express API (3000) → MySQL (3306)
+
+  SLIDE 4 — HOMEPAGE DEMO
+  ────────────────────────
+  • Show auto-sliding hero banner
+  • Category circles with images
+  • Shoes, Clothing, Electronics, Home & Living sections
+  • Today's Deals, Featured, Top Rated sections
+  • LuxeBot floating chat button
+
+  SLIDE 5 — PRODUCT BROWSING
+  ───────────────────────────
+  • Click "Shoes" in header → mega dropdown appears with 8 shoe images
+  • Navigate to /products?category=shoes
+  • Show category banner + Nike/Adidas sub-type image strip
+  • Demonstrate filtering by price range
+  • Sort by Top Rated
+
+  SLIDE 6 — PRODUCT DETAIL PAGE
+  ──────────────────────────────
+  • Click a product card
+  • Show image gallery (multiple images, thumbnails)
+  • Select size and color
+  • Click "Add to Cart"
+  • Show cart badge updating in header
+
+  SLIDE 7 — CART & CHECKOUT
+  ──────────────────────────
+  • Navigate to /cart
+  • Show cart items with quantity controls
+  • Show free shipping calculation
+  • Click "Proceed to Checkout"
+  • Show address auto-selected, payment options
+  • Click "Place Order" with spinner animation
+
+  SLIDE 8 — ORDER TRACKING
+  ─────────────────────────
+  • Show /order-confirm/:id page
+  • Highlight the 4-step tracking timeline
+  • Navigate to /account/orders
+  • Expand an order card
+  • Show: timeline, item details, reorder button, invoice
+
+  SLIDE 9 — AI CHATBOT (LuxeBot)
+  ───────────────────────────────
+  • Click the purple chat bubble
+  • Type: "Show me electronics under ₹5000"
+  • Show LuxeBot's response (powered by Azure OpenAI)
+  • Explain: maintains conversation context, helpful for navigation
+
+  SLIDE 10 — RETAILER DASHBOARD
+  ──────────────────────────────
+  • Login as ravi@store.com / retailer123
+  • Navigate to /retailer/dashboard
+  • Show Overview: stats + monthly revenue chart
+  • Show Products tab: add/edit products
+  • Show Orders tab: update order status
+
+  SLIDE 11 — ADMIN PANEL
+  ───────────────────────
+  • Login as admin@luxemarket.com / admin123
+  • Navigate to /admin
+  • Show stats + bar chart
+  • Show Retailers tab → approve a new retailer
+  • Show Orders tab → update order status
+  • Show Categories tab → add a new category
+
+  SLIDE 12 — DATASET INTEGRATION
+  ────────────────────────────────
+  • Kaggle: sunkakar/dataset-shoes-ai-generated
+    → 8 curated shoe images in the Shoes Collection section
+  • Kaggle: agrigorev/clothing-dataset-full
+    → T-Shirts, Dresses, Jeans, Jackets, Hoodies, Skirts, Shirts, Activewear
+  • Kaggle: elvinrustam/electronics-dataset
+    → 8 sub-categories: Smartphones, Laptops, Headphones, Cameras, etc.
+  • Kaggle: luznoc/synthetic-dataset-for-home-interior
+    → Living Room, Bedroom, Kitchen, Bathroom, Dining, Office, Outdoor, Lighting
+
+  SLIDE 13 — DATABASE DESIGN
+  ────────────────────────────
+  • Show ER diagram or table list (12 tables)
+  • Highlight key relationships:
+    users → orders → order_items → products → retailers → categories
+
+  SLIDE 14 — KEY HIGHLIGHTS / USPs
+  ───────────────────────────────────
+  ✅ 1,259 seeded products across 6 real categories
+  ✅ AI chatbot powered by Azure OpenAI
+  ✅ Multi-vendor platform (5 pre-approved retailers)
+  ✅ Full order lifecycle: Place → Track → Cancel → Reorder → Invoice
+  ✅ Premium UI: Dark mode, animations, mega dropdown, responsive
+  ✅ Production-ready: error handling, retries, session management
+  ✅ Real dataset integration from Kaggle
+
+  SLIDE 15 — DEMO CREDENTIALS
+  ─────────────────────────────
+  Customer  : customer@luxemarket.com  / password123
+  Retailer  : ravi@store.com          / retailer123
+  Admin     : admin@luxemarket.com    / admin123
+
+  SLIDE 16 — FUTURE ENHANCEMENTS
+  ────────────────────────────────
+  • Payment gateway integration (Razorpay / Stripe)
+  • Real-time order tracking with WebSockets
+  • Push notifications
+  • Product recommendation engine (ML-based)
+  • Mobile app (React Native)
+  • Multi-language support
+  • Seller ratings and reviews
+
+================================================================================
+  DEMO QUICK START
+================================================================================
+
+  1. Start MySQL server (ensure it's running on port 3306)
+  2. Run:  npm run dev
+  3. Open: http://localhost:5173
+  4. (First time only) Run: npm run db:setup (pushes schema + seeds 1,259 products)
+
+  Server runs on  : http://localhost:3000
+  Frontend runs on: http://localhost:5173
+
+================================================================================
+                        END OF WORKFLOW DOCUMENTATION
+                    Luxe Market — Built with ❤️ using React + Node.js
+================================================================================
